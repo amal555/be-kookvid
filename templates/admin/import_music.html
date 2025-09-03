@@ -1,0 +1,75 @@
+<!-- templates/admin/import_music.html -->
+{% extends "admin/base_site.html" %}
+{% load i18n static %}
+
+{% block content %}
+<h1>Import Music Files</h1>
+<form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    
+    <div class="form-row">
+        <div class="field-box">
+            <label for="artist">Artist:</label>
+            <select name="artist" id="artist" required>
+                <option value="">---------</option>
+                {% for artist in artists %}
+                    <option value="{{ artist.id }}">{{ artist.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+    </div>
+    
+    <div class="form-row">
+        <div class="field-box">
+            <label for="album">Album (optional):</label>
+            <select name="album" id="album">
+                <option value="">---------</option>
+                {% for album in albums %}
+                    <option value="{{ album.id }}">{{ album.title }} - {{ album.artist.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+    </div>
+    
+    <div class="form-row">
+        <div class="field-box">
+            <label>Genres (optional):</label>
+            <div class="selector">
+                {% for genre in genres %}
+                    <div class="selector-chosen">
+                        <label><input type="checkbox" name="genre" value="{{ genre.id }}"> {{ genre.name }}</label>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="form-row">
+        <div class="field-box">
+            <label for="music_files">Select music files:</label>
+            <input type="file" name="music_files" id="music_files" multiple accept=".mp3,.wav,.m4a,.flac,.ogg" required>
+            <p class="help">You can select multiple files by holding Ctrl (Windows) or Cmd (Mac) while clicking.</p>
+        </div>
+    </div>
+    
+    <div class="submit-row">
+        <input type="submit" value="Import" class="default" name="_save">
+        <a href="{% url 'admin:music_music_changelist' %}" class="button">Cancel</a>
+    </div>
+</form>
+
+<style>
+.selector {
+    width: 100%;
+    margin: 10px 0;
+}
+.selector-chosen {
+    display: inline-block;
+    margin-right: 15px;
+    margin-bottom: 5px;
+}
+.selector-chosen input[type="checkbox"] {
+    margin-right: 5px;
+}
+</style>
+{% endblock %}
