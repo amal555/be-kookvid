@@ -82,9 +82,18 @@ class PlaylistItemSerializer(serializers.ModelSerializer):
         fields = ['id', 'playlist', 'music', 'music_id', 'position', 'added_at', 'added_by']
         read_only_fields = ['playlist', 'added_at', 'added_by']
 
+class PlaylistItemListSerializer(serializers.ModelSerializer):
+    """Simplified serializer for listing playlist items with music details"""
+    music = MusicSerializer()
+    
+    class Meta:
+        model = PlaylistItem
+        fields = ['id', 'music', 'position', 'added_at']
+        read_only_fields = fields
+
 class PlaylistSerializer(serializers.ModelSerializer):
     owner = ProfileSerializer(read_only=True)
-    tracks = PlaylistItemSerializer(source='playlist_items', many=True, read_only=True)
+    tracks = serializers.SerializerMethodField()
     duration = serializers.IntegerField(read_only=True)
     track_count = serializers.IntegerField(read_only=True)
     
@@ -96,6 +105,11 @@ class PlaylistSerializer(serializers.ModelSerializer):
         ]
         read_only_fields = ['owner', 'created_at', 'updated_at']
     
+    def get_tracks(self, obj):
+        # Get all playlist items ordered by position
+        items = obj.playlist_items.select_related('music', 'music__artist', 'music__album').order_by('position')
+        return PlaylistItemListSerializer(items, many=True, context=self.context).data
+
     def create(self, validated_data):
         tracks_data = validated_data.pop('tracks', [])
         playlist = Playlist.objects.create(**validated_data)

@@ -130,10 +130,16 @@ class PlaylistViewSet(viewsets.ModelViewSet):
     
     def get_queryset(self):
         user = self.request.user
-        # Show user's playlists and public playlists from others
+        # Prefetch related data to optimize queries
         return Playlist.objects.filter(
             Q(owner=user.profile) | 
             Q(is_public=True)
+        ).prefetch_related(
+            'playlist_items',
+            'playlist_items__music',
+            'playlist_items__music__artist',
+            'playlist_items__music__album',
+            'playlist_items__music__genre'
         ).distinct()
     
     def perform_create(self, serializer):
